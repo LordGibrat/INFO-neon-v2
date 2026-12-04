@@ -30,7 +30,20 @@ if ($result->num_rows === 0) {
 
 $row = $result->fetch_assoc();
 
-if ($row['Password'] === $password) {
+$stored = $row['Password'];
+$valid = password_verify($password, $stored);
+
+// Accounts created before hashing still hold plain text: upgrade them on first login.
+if (!$valid && password_get_info($stored)['algoName'] === 'unknown' && hash_equals($stored, $password)) {
+    $valid = true;
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+    $upgrade = $conn->prepare("UPDATE regisration SET Password = ? WHERE Phonenumber = ?");
+    $upgrade->bind_param("ss", $hash, $phonenum);
+    $upgrade->execute();
+}
+
+if ($valid) {
+    session_regenerate_id(true);
     $_SESSION['Phonenumber'] = $phonenum;
     echo "<script>alert('Login successful!'); window.location.href='Ordering.html';</script>";
 } else {
