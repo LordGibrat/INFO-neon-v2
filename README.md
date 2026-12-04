@@ -60,3 +60,7 @@ Do not commit a real password or a `.env` file to the repository.
 ## Security note
 
 This is an educational prototype, not a production-ready service. Before deployment it needs user password hashing, CSRF protection, stronger session settings, authorization checks throughout, and removal of development database credentials from source code. The admin orders page checks for an admin session, and admin credentials are read from environment variables, but those changes alone do not secure the application.
+
+## Password storage
+
+Passwords are stored with PHP's `password_hash`. For an existing database, run [`migration-password-hash.sql`](migration-password-hash.sql) before deploying. Older plain-text accounts are upgraded at their next successful login.
