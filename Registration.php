@@ -17,7 +17,7 @@ if (strlen($name) > 50 || strlen($surname) > 50 || strlen($phonenum) > 50 || str
    echo "<script>alert('Input too long in one or more fields.'); window.history.back();</script>";
    exit();
 }
-// Type checks for name, surname, city — must contain letters only
+// Type checks for name, surname, city - must contain letters only
 if (!preg_match('/^[a-zA-Z]+$/', $name)) {
    echo "<script>alert('Name must contain only letters.'); window.history.back();</script>";
    exit();
@@ -41,7 +41,8 @@ if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/', $password)
    exit();
 }
 $queryvar = $conn->prepare("INSERT INTO regisration (Firstname, Lastname, Phonenumber, Password, Adress, City) VALUES (?, ?, ?, ?, ?, ?)");
-$queryvar->bind_param("ssssss", $name, $surname, $phonenum, $password, $address, $city);
+$passwordHash = password_hash($password, PASSWORD_DEFAULT);
+$queryvar->bind_param("ssssss", $name, $surname, $phonenum, $passwordHash, $address, $city);
 if ($queryvar->execute()) {
    echo "<script>alert('Registration successful');</script>";
    echo "<script>window.location.href='Login.html';</script>";
